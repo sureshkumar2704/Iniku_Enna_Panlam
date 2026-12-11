@@ -1,4 +1,4 @@
-const { supabaseRequest } = require('./_supabaseProxy');
+const { supabaseRequest } = require('../lib/supabaseProxy.cjs');
 
 function cors() {
   return {

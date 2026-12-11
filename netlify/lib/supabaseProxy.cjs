@@ -2,7 +2,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SU
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE || process.env.SUPABASE_SERVICE_KEY;
 
 if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  console.warn('Netlify function _supabaseProxy: missing SUPABASE URL or service role key in env');
+  console.warn('supabaseProxy: missing SUPABASE URL or service role key in env');
 }
 
 async function supabaseRequest(collection, method, query, body) {

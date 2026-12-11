@@ -1,4 +1,4 @@
-const { supabaseRequest } = require('./_supabaseProxy');
+const { supabaseRequest } = require('../lib/supabaseProxy.cjs');
 
 exports.handler = async function (event) {
   const method = event.httpMethod;
