@@ -1449,9 +1449,10 @@ body::before {
   .tp-times > .cp-wrap { flex: 1 1 calc(50% - 8px); min-width: 0; }
   .tp-arrow { transform: none; padding-bottom: 0; }
 
-  /* Calendar: allow horizontal scrolling if needed and reduce cell sizes */
-  .calendar-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .calendar-grid { grid-template-columns: repeat(7, minmax(56px, 1fr)); gap: 4px; padding: 8px; }
+  /* Keep all seven calendar columns inside the card on narrow screens. */
+  .calendar-container { min-width: 0; }
+  .calendar-grid { width: 100%; min-width: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+  .calendar-weekday { min-width: 0; font-size: 0.65rem; letter-spacing: 0.04em; }
   .calendar-cell { min-height: 42px; font-size: 0.78rem; padding: 6px 4px; }
 
   /* Day header stacks and tightens */
