@@ -19,7 +19,7 @@ Apply [supabase/schema.sql](supabase/schema.sql) in your Supabase SQL editor bef
 
 For your local env, you need `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` if you run the server functions that talk to Supabase.
 
-To backfill `user_profiles` for existing Clerk users, set `CLERK_SECRET_KEY` and run [scripts/backfill-profiles.mjs](scripts/backfill-profiles.mjs) or call the Netlify function at [netlify/functions/backfill-profiles.js](netlify/functions/backfill-profiles.js).
+To backfill `user_profiles` for existing Clerk users, set `CLERK_SECRET_KEY` and run [scripts/backfill-profiles.mjs](scripts/backfill-profiles.mjs) or call the Netlify function at [netlify/functions/backfill-profiles.cjs](netlify/functions/backfill-profiles.cjs).
 
 For Clerk-to-Supabase auth, create a Clerk JWT template named `supabase` with the custom claims Clerk allows, such as:
 

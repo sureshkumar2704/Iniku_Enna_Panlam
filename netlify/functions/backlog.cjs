@@ -1,39 +1,46 @@
-const { supabaseRequest } = require('./_supabaseProxy');
+const { supabaseRequest } = require('../lib/supabaseProxy.cjs');
 
 exports.handler = async function (event) {
   const method = event.httpMethod;
   const qs = event.queryStringParameters || {};
-  const id = qs.id || (qs.ids && qs.ids.split(',')[0]);
+  const id = qs.id;
 
   try {
     if (method === 'GET') {
-      if (id) {
-        const q = { id: `eq.${id}` };
-        const r = await supabaseRequest('tasks', 'GET', q);
+      // support ?ownerId=xyz
+      if (qs.ownerId) {
+        const q = { ownerId: `eq.${qs.ownerId}` };
+        const r = await supabaseRequest('backlog', 'GET', q);
         return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
       }
-      const r = await supabaseRequest('tasks', 'GET');
+      if (id) {
+        const q = { id: `eq.${id}` };
+        const r = await supabaseRequest('backlog', 'GET', q);
+        return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
+      }
+      const r = await supabaseRequest('backlog', 'GET');
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 
     if (method === 'POST') {
       const body = JSON.parse(event.body || '{}');
-      const r = await supabaseRequest('tasks', 'POST', null, [body]);
+      const r = await supabaseRequest('backlog', 'POST', null, [body]);
       return { statusCode: r.status || 201, body: JSON.stringify(r.data), headers: cors() };
     }
 
     if (method === 'PUT' || method === 'PATCH') {
       const body = JSON.parse(event.body || '{}');
-      if (!id) return { statusCode: 400, body: 'id required', headers: cors() };
-      const q = { id: `eq.${id}` };
-      const r = await supabaseRequest('tasks', 'PATCH', q, body);
+      if (!id && !body.id) return { statusCode: 400, body: 'id required', headers: cors() };
+      const useId = id || body.id;
+      const q = { id: `eq.${useId}` };
+      const r = await supabaseRequest('backlog', 'PATCH', q, body);
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 
     if (method === 'DELETE') {
       if (!id) return { statusCode: 400, body: 'id required', headers: cors() };
       const q = { id: `eq.${id}` };
-      const r = await supabaseRequest('tasks', 'DELETE', q);
+      const r = await supabaseRequest('backlog', 'DELETE', q);
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 

@@ -1,4 +1,4 @@
-const { supabaseRequest } = require('./_supabaseProxy');
+const { supabaseRequest } = require('../lib/supabaseProxy.cjs');
 
 exports.handler = async function (event) {
   const method = event.httpMethod;
@@ -6,25 +6,34 @@ exports.handler = async function (event) {
   const id = qs.id;
 
   try {
-    if (method === 'OPTIONS') return { statusCode: 204, body: '', headers: cors() };
-
     if (method === 'GET') {
-      const query = id ? { id: `eq.${id}`, limit: '1' } : null;
-      const r = await supabaseRequest('user_profiles', 'GET', query);
+      if (id) {
+        const q = { id: `eq.${id}` };
+        const r = await supabaseRequest('sessions', 'GET', q);
+        return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
+      }
+      const r = await supabaseRequest('sessions', 'GET');
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 
     if (method === 'POST') {
       const body = JSON.parse(event.body || '{}');
-      const r = await supabaseRequest('user_profiles', 'POST', null, [body]);
+      const r = await supabaseRequest('sessions', 'POST', null, [body]);
       return { statusCode: r.status || 201, body: JSON.stringify(r.data), headers: cors() };
     }
 
     if (method === 'PUT' || method === 'PATCH') {
       const body = JSON.parse(event.body || '{}');
-      const useId = id || body.id;
-      if (!useId) return { statusCode: 400, body: 'id required', headers: cors() };
-      const r = await supabaseRequest('user_profiles', 'PATCH', { id: `eq.${useId}` }, body);
+      if (!id) return { statusCode: 400, body: 'id required', headers: cors() };
+      const q = { id: `eq.${id}` };
+      const r = await supabaseRequest('sessions', 'PATCH', q, body);
+      return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
+    }
+
+    if (method === 'DELETE') {
+      if (!id) return { statusCode: 400, body: 'id required', headers: cors() };
+      const q = { id: `eq.${id}` };
+      const r = await supabaseRequest('sessions', 'DELETE', q);
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 
