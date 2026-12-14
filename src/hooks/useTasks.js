@@ -82,11 +82,11 @@ export async function getAllStats(userId, clerkToken) {
     const all = clerkToken
       ? await (async () => {
           const supabase = createSupabaseClient(clerkToken);
-          const { data, error } = await supabase.from('tasks').select('*');
+          const { data, error } = await supabase.from('tasks').select('*').eq('user_id', userId);
           if (error) throw error;
           return data || [];
         })()
-      : await fetchCollectionRecords('tasks', clerkToken);
+      : await fetchCollectionRecords('tasks', clerkToken, { user_id: userId });
     const statsMap = {};
     (all || []).forEach((record) => {
       if (record.user_id === userId && record.items && record.items.length > 0) {

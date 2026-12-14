@@ -7,6 +7,7 @@ import { deriveAccountCredentials, deriveCredentialsFromUsername } from '../util
 import { fetchUserProfile, saveUserProfile, upsertUserProfile } from '../utils/profileStore';
 import { isGuestModeEnabled } from '../utils/guestMode';
 import { clearLocalAuthSession, setLocalAuthSession } from '../utils/localAuth';
+import { createDiaryPinRecord } from '../utils/diaryCrypto';
 
 function copyText(value) {
   if (!value || !navigator?.clipboard?.writeText) return Promise.resolve();
@@ -19,7 +20,7 @@ export default function ProfilePage() {
   const { signOut } = useClerk();
   const { token, isReady, isSignedIn } = useSupabaseToken();
   const [profile, setProfile] = React.useState(null);
-  const [form, setForm] = React.useState({ username: '', first_name: '', last_name: '', image_url: '', generated_password: '' });
+  const [form, setForm] = React.useState({ username: '', first_name: '', last_name: '', image_url: '', generated_password: '', diary_pin: '' });
   const [isEditing, setIsEditing] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -66,6 +67,7 @@ export default function ProfilePage() {
           last_name: nextProfile?.last_name || user?.lastName || '',
           image_url: nextProfile?.image_url || user?.imageUrl || '',
           generated_password: nextProfile?.generated_password || credentials.password,
+          diary_pin: '',
         });
           setIsEditing(false);
       } catch (err) {
@@ -121,6 +123,12 @@ export default function ProfilePage() {
       const nextPassword = form.generated_password.trim() || generatedCredentials.password;
       const nextFirstName = form.first_name.trim();
       const nextLastName = form.last_name.trim();
+      if (form.diary_pin && !/^\d{4,8}$/.test(form.diary_pin)) {
+        setError('Diary PIN must be 4 to 8 digits.');
+        setSaving(false);
+        return;
+      }
+      const diaryPinRecord = form.diary_pin ? await createDiaryPinRecord(form.diary_pin) : {};
 
       const nextProfile = {
         id: activeUserId,
@@ -134,6 +142,10 @@ export default function ProfilePage() {
         provider: profile?.provider || user?.externalAccounts?.[0]?.provider || localProfile?.provider || 'supabase-profile',
         generated_password: nextPassword,
         generated_from_email: email,
+        ...(Object.keys(diaryPinRecord).length ? diaryPinRecord : {
+          diary_pin_salt: profile?.diary_pin_salt || '',
+          diary_pin_check: profile?.diary_pin_check || '',
+        }),
       };
 
       const savedProfile = await saveUserProfile(nextProfile, token);
@@ -147,13 +159,13 @@ export default function ProfilePage() {
         last_name: savedProfile.last_name,
         image_url: savedProfile.image_url,
         generated_password: savedProfile.generated_password,
+        diary_pin: '',
       });
       setMessage('Profile saved to Supabase.');
       setIsEditing(false);
     } catch (err) {
       console.error('Profile save failed', err);
-      const profileMessage = err?.errors?.[0]?.longMessage || err?.errors?.[0]?.message || err?.message || '';
-      setError(profileMessage ? `Could not save profile: ${profileMessage}` : 'Could not save your profile changes.');
+      setError('Could not save profile because of a database error. Please try again later.');
     } finally {
       setSaving(false);
     }
@@ -302,6 +314,17 @@ export default function ProfilePage() {
                 <span>Avatar URL</span>
                 <input className="task-input" type="url" value={form.image_url} onChange={handleChange('image_url')} placeholder="https://..." />
               </label>
+              <div className="profile-form__field profile-form__field--wide">
+                <span>Diary PIN</span>
+                {profile?.diary_pin_check ? (
+                  <div className="profile-diary-pin-status">Diary PIN is set. All diary dates use this PIN.</div>
+                ) : (
+                  <>
+                    <input className="task-input" type="password" inputMode="numeric" pattern="[0-9]{4,8}" minLength={4} maxLength={8} value={form.diary_pin} onChange={handleChange('diary_pin')} autoComplete="new-password" placeholder="Set a 4–8 digit PIN" />
+                    <small>Your diary is encrypted with this PIN. Keep it safe; it cannot be recovered.</small>
+                  </>
+                )}
+              </div>
             </div>
             {error && <div className="auth-error">{error}</div>}
             {message && <div className="profile-form__message">{message}</div>}
@@ -319,6 +342,7 @@ export default function ProfilePage() {
                     last_name: profile?.last_name || user?.lastName || '',
                     image_url: profile?.image_url || user?.imageUrl || '',
                     generated_password: profile?.generated_password || credentials.password,
+                    diary_pin: '',
                   });
                 }}
                 disabled={saving}

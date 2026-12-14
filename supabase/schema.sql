@@ -82,8 +82,28 @@ create table if not exists public.user_profiles (
   provider text,
   generated_password text,
   generated_from_email text,
+  diary_pin_salt text,
+  diary_pin_check text,
   updated_at timestamptz not null default now()
 );
+
+alter table public.user_profiles add column if not exists diary_pin_salt text;
+alter table public.user_profiles add column if not exists diary_pin_check text;
+
+create table if not exists public.diaries (
+  id text primary key,
+  user_id text not null,
+  "dateKey" text not null,
+  iv text not null,
+  ciphertext text not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists diaries_user_date_idx on public.diaries (user_id, "dateKey");
+grant select, insert, update, delete on table public.diaries to anon, authenticated;
+alter table public.diaries enable row level security;
+drop policy if exists "Users can manage their own diaries" on public.diaries;
+create policy "Users can manage their own diaries" on public.diaries for all to authenticated
+  using (auth.jwt()->>'sub' = user_id) with check (auth.jwt()->>'sub' = user_id);
 
 create index if not exists tasks_user_date_idx on public.tasks (user_id, "dateKey");
 create index if not exists backlog_user_idx on public.backlog (user_id);

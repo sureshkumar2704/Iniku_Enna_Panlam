@@ -58,6 +58,8 @@ export function buildStoredProfileRecord(record) {
     provider: record.provider || '',
     generated_password: record.generated_password || '',
     generated_from_email: record.generated_from_email || '',
+    diary_pin_salt: record.diary_pin_salt || '',
+    diary_pin_check: record.diary_pin_check || '',
     updated_at: record.updated_at || null,
   };
 }

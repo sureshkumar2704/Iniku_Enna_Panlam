@@ -12,7 +12,8 @@ exports.handler = async function (event) {
         const r = await supabaseRequest('tasks', 'GET', q);
         return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
       }
-      const r = await supabaseRequest('tasks', 'GET');
+      const query = qs.user_id ? { user_id: `eq.${qs.user_id}` } : null;
+      const r = await supabaseRequest('tasks', 'GET', query);
       return { statusCode: r.status, body: JSON.stringify(r.data), headers: cors() };
     }
 

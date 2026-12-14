@@ -106,11 +106,13 @@ async function deleteCollectionRecord(collection, candidateIds, clerkToken) {
   }
 }
 
-async function fetchCollectionRecords(collection, clerkToken) {
-  if (!clerkToken) return apiRequest(collection, 'GET');
+async function fetchCollectionRecords(collection, clerkToken, filters = {}) {
+  if (!clerkToken) return apiRequest(collection, 'GET', filters);
 
   const supabase = getClient(clerkToken);
-  const { data, error } = await supabase.from(collection).select('*');
+  let query = supabase.from(collection).select('*');
+  Object.entries(filters).forEach(([key, value]) => { query = query.eq(key, value); });
+  const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }

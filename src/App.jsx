@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthenticateWithRedirectCallback } from '@clerk/clerk-react';
 import AuthPage from './pages/AuthPage';
-import CalendarPage from './pages/CalendarPage';
-import DayPage from './pages/DayPage';
-import ProfilePage from './pages/ProfilePage';
-import TodoPage from './pages/TodoPage';
+import DiaryLoader from './components/DiaryLoader';
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const DayPage = lazy(() => import('./pages/DayPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const TodoPage = lazy(() => import('./pages/TodoPage'));
 import ProtectedLayout from './components/ProtectedLayout';
 import RequireAuth from './components/RequireAuth';
 
@@ -19,6 +21,7 @@ function SignUpPage() {
 export default function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<div className="auth-page"><DiaryLoader label="Opening your page…" /></div>}>
       <Routes>
         <Route
           path="/sso-callback"
@@ -45,6 +48,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

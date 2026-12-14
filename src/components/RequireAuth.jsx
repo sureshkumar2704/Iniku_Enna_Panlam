@@ -1,8 +1,8 @@
-import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { isGuestModeEnabled } from '../utils/guestMode';
 import { isLocalAuthEnabled } from '../utils/localAuth';
+import DiaryLoader from './DiaryLoader';
 
 export default function RequireAuth() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -16,7 +16,7 @@ export default function RequireAuth() {
     return (
       <div className="auth-page">
         <div className="auth-shell auth-shell--loading">
-          <div className="auth-loading-card">Loading your workspace...</div>
+          <div className="auth-loading-card"><DiaryLoader label="Getting your space ready…" /></div>
         </div>
       </div>
     );
